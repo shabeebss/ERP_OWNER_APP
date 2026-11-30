@@ -16,7 +16,6 @@ import { DateRangeSheet } from '@/components/ui/DateRangeSheet';
 import { env } from '@/lib/env';
 import { InstallPrompt } from '@/pwa/InstallPrompt';
 import { OfflineBanner } from '@/pwa/OfflineBanner';
-import { UpdateToast } from '@/pwa/UpdateToast';
 import { useFilterStore } from '@/store/filterStore';
 import { useUIStore } from '@/store/uiStore';
 
@@ -184,7 +183,6 @@ export function AppShell() {
         </nav>
 
         <DateRangeSheet open={dateSheetOpen} onClose={() => setDateSheetOpen(false)} />
-        <UpdateToast />
       </div>
     </div>
   );
