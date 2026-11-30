@@ -1,4 +1,6 @@
-const rawBaseUrl = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
+const rawBaseUrl =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
+  'https://backend.olivepublications.in';
 const useProxy = (import.meta.env.VITE_USE_PROXY as string | undefined) === 'true';
 
 export const env = {

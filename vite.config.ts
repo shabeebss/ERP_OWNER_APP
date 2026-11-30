@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => {
           name: 'Olive Owner',
           short_name: 'Olive',
           description: 'Executive reporting & financial dashboard for Olive Publications',
-          theme_color: '#5B7F2B',
+          theme_color: '#3D632C',
           background_color: '#F8FAFC',
           display: 'standalone',
           orientation: 'portrait',

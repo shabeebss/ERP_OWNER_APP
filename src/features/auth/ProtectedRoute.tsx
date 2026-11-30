@@ -9,12 +9,17 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const isBootstrapping = useAuthStore((s) => s.isBootstrapping);
   const setBootstrapping = useAuthStore((s) => s.setBootstrapping);
+  const updateAccessToken = useAuthStore((s) => s.updateAccessToken);
   const clearSession = useAuthStore((s) => s.clearSession);
 
   useEffect(() => {
     let active = true;
     const bootstrap = async () => {
-      if (getAccessToken()) {
+      const currentToken = getAccessToken();
+      if (currentToken) {
+        if (!isAuthenticated) {
+          updateAccessToken(currentToken);
+        }
         if (active) setBootstrapping(false);
         return;
       }
@@ -40,12 +45,14 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [clearSession, setBootstrapping]);
+  }, [clearSession, setBootstrapping, updateAccessToken, isAuthenticated]);
 
-  if (isBootstrapping) {
+  const hasToken = Boolean(getAccessToken());
+
+  if (isBootstrapping && !hasToken) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="flex h-14 w-14 animate-pulse items-center justify-center rounded-2xl bg-olive-600 shadow-lg">
+        <div className="flex h-14 w-14 animate-pulse items-center justify-center rounded-2xl bg-olive-600 shadow-soft">
           <img src="/favicon.svg" alt="Olive" className="h-10 w-10 rounded-lg" />
         </div>
         <p className="mt-3 text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -55,7 +62,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!isAuthenticated && !getAccessToken()) {
+  if (!isAuthenticated && !hasToken) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

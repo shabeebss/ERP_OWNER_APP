@@ -110,6 +110,15 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'olive_auth_meta',
       storage: createJSONStorage(() => localStorage),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          const hasToken = Boolean(getAccessToken());
+          if (hasToken) {
+            state.isAuthenticated = true;
+            state.isBootstrapping = false;
+          }
+        }
+      },
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,
