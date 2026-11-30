@@ -55,7 +55,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !getAccessToken()) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 

@@ -11,17 +11,39 @@
  *   refresh token from JSON bodies.
  */
 
+const ACCESS_TOKEN_KEY = 'olive_owner_access_token';
 const REFRESH_TOKEN_KEY = 'olive_owner_refresh_token';
 const REMEMBER_ME_KEY = 'olive_owner_remember_me';
 
 let inMemoryAccessToken: string | null = null;
 
 export function getAccessToken(): string | null {
-  return inMemoryAccessToken;
+  if (inMemoryAccessToken) return inMemoryAccessToken;
+  try {
+    const stored =
+      window.localStorage.getItem(ACCESS_TOKEN_KEY) ??
+      window.sessionStorage.getItem(ACCESS_TOKEN_KEY);
+    inMemoryAccessToken = stored;
+    return stored;
+  } catch {
+    return null;
+  }
 }
 
-export function setAccessToken(token: string | null): void {
+export function setAccessToken(token: string | null, rememberMe: boolean = true): void {
   inMemoryAccessToken = token;
+  try {
+    window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+    window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+    if (!token) return;
+    if (rememberMe) {
+      window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    } else {
+      window.sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
+    }
+  } catch {
+    // Storage might be unavailable in restricted webviews
+  }
 }
 
 export function getRefreshToken(): string | null {
@@ -35,7 +57,7 @@ export function getRefreshToken(): string | null {
   }
 }
 
-export function setRefreshToken(token: string | null, rememberMe: boolean): void {
+export function setRefreshToken(token: string | null, rememberMe: boolean = true): void {
   try {
     window.localStorage.removeItem(REFRESH_TOKEN_KEY);
     window.sessionStorage.removeItem(REFRESH_TOKEN_KEY);
@@ -63,6 +85,8 @@ export function getStoredRememberMe(): boolean {
 export function clearAllTokens(): void {
   inMemoryAccessToken = null;
   try {
+    window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+    window.sessionStorage.removeItem(ACCESS_TOKEN_KEY);
     window.localStorage.removeItem(REFRESH_TOKEN_KEY);
     window.sessionStorage.removeItem(REFRESH_TOKEN_KEY);
   } catch {

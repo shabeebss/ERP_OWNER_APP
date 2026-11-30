@@ -5,6 +5,7 @@ import { getReadableErrorMessage } from '@/api/client';
 import { loginRequest } from '@/api/modules/auth';
 import { Card } from '@/components/ui/Card';
 import { env } from '@/lib/env';
+import { getAccessToken } from '@/lib/tokenStorage';
 import { useAuthStore } from '@/store/authStore';
 
 export function LoginPage() {
@@ -22,7 +23,7 @@ export function LoginPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{ username?: string; password?: string }>({});
 
-  if (isAuthenticated) {
+  if (isAuthenticated || Boolean(getAccessToken())) {
     return <Navigate to="/" replace />;
   }
 

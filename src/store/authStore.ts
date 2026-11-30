@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
   clearAllTokens,
+  getAccessToken,
   getStoredRememberMe,
   setAccessToken,
   setRefreshToken,
@@ -51,8 +52,8 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       user: null,
-      isAuthenticated: false,
-      isBootstrapping: true,
+      isAuthenticated: Boolean(getAccessToken()),
+      isBootstrapping: !getAccessToken(),
       rememberMe: getStoredRememberMe(),
 
       appLockEnabled: false,
@@ -66,7 +67,7 @@ export const useAuthStore = create<AuthState>()(
 
       setSession: ({ user, accessToken, refreshToken, rememberMe }) => {
         const persistRefresh = rememberMe ?? get().rememberMe;
-        setAccessToken(accessToken);
+        setAccessToken(accessToken, persistRefresh);
         if (refreshToken !== undefined) {
           setRefreshToken(refreshToken, persistRefresh);
         }
@@ -81,7 +82,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       updateAccessToken: (accessToken, refreshToken) => {
-        setAccessToken(accessToken);
+        setAccessToken(accessToken, get().rememberMe);
         if (refreshToken) {
           setRefreshToken(refreshToken, get().rememberMe);
         }
@@ -109,9 +110,9 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'olive_auth_meta',
       storage: createJSONStorage(() => localStorage),
-      // Never persist accessToken or ephemeral lock timers beyond security config
       partialize: (state) => ({
         user: state.user,
+        isAuthenticated: state.isAuthenticated,
         rememberMe: state.rememberMe,
         appLockEnabled: state.appLockEnabled,
         pinHash: state.pinHash,
